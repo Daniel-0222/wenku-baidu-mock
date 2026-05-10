@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}百度文库 - 让每个人平等地提升自我{% endblock %}
+
+{% block content %}
+<!-- Banner -->
+<section class="banner">
+    <div class="banner-content">
+        <h1>百度文库</h1>
+        <p>海量文档资源，助力学习与工作</p>
+        <div class="banner-stats">
+            <div class="stat-item">
+                <span class="stat-num">10亿+</span>
+                <span class="stat-label">文档资源</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num">5亿+</span>
+                <span class="stat-label">用户信赖</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-num">100万+</span>
+                <span class="stat-label">日均下载</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Documents -->
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#ff6600"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+            精品推荐
+        </h2>
+        <a href="{{ url_for('search', sort='rating') }}" class="section-more">查看更多 &raquo;</a>
+    </div>
+    <div class="doc-grid">
+        {% for doc in featured %}
+        <a href="{{ url_for('detail', doc_id=doc.id) }}" class="doc-card">
+            <div class="doc-card-header">
+                <span class="format-tag" style="background-color: {{ format_colors.get(doc.format, '#999') }}">{{ doc.format.upper() }}</span>
+                {% if doc.is_vip_only %}
+                <span class="vip-tag">VIP</span>
+                {% endif %}
+            </div>
+            <h3 class="doc-card-title">{{ doc.title }}</h3>
+            <p class="doc-card-desc">{{ doc.description[:60] }}{% if doc.description|length > 60 %}...{% endif %}</p>
+            <div class="doc-card-meta">
+                <span class="meta-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    {{ doc.pages }}页
+                </span>
+                <span class="meta-item">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    {{ doc.download_count }}
+                </span>
+                <span class="meta-item rating">{{ render_stars(doc.rating) }}</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Hot Documents -->
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#e84c3d"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            热门文档
+        </h2>
+        <a href="{{ url_for('search', sort='downloads') }}" class="section-more">查看更多 &raquo;</a>
+    </div>
+    <div class="doc-list">
+        {% for doc in hot %}
+        <a href="{{ url_for('detail', doc_id=doc.id) }}" class="doc-list-item">
+            <div class="doc-list-rank {% if loop.index <= 3 %}top-rank{% endif %}">{{ loop.index }}</div>
+            <div class="doc-list-info">
+                <h4 class="doc-list-title">
+                    <span class="format-tag-sm" style="background-color: {{ format_colors.get(doc.format, '#999') }}">{{ doc.format.upper() }}</span>
+                    {{ doc.title }}
+                </h4>
+                <div class="doc-list-meta">
+                    <span>{{ doc.pages }}页</span>
+                    <span>{{ doc.file_size }}</span>
+                    <span>下载 {{ doc.download_count }}</span>
+                    <span>{{ render_stars(doc.rating) }} {{ doc.rating }}</span>
+                </div>
+            </div>
+            {% if doc.is_vip_only %}
+            <span class="vip-tag-sm">VIP</span>
+            {% endif %}
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Recent Documents -->
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#4e6ef2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14" stroke="white" stroke-width="2" fill="none"/></svg>
+            最新上传
+        </h2>
+        <a href="{{ url_for('search', sort='time') }}" class="section-more">查看更多 &raquo;</a>
+    </div>
+    <div class="doc-grid">
+        {% for doc in recent %}
+        <a href="{{ url_for('detail', doc_id=doc.id) }}" class="doc-card">
+            <div class="doc-card-header">
+                <span class="format-tag" style="background-color: {{ format_colors.get(doc.format, '#999') }}">{{ doc.format.upper() }}</span>
+                {% if doc.is_vip_only %}
+                <span class="vip-tag">VIP</span>
+                {% endif %}
+            </div>
+            <h3 class="doc-card-title">{{ doc.title }}</h3>
+            <p class="doc-card-desc">{{ doc.description[:60] }}{% if doc.description|length > 60 %}...{% endif %}</p>
+            <div class="doc-card-meta">
+                <span class="meta-item">{{ doc.created_at.strftime('%Y-%m-%d') }}</span>
+                <span class="meta-item">{{ doc.download_count }}次下载</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

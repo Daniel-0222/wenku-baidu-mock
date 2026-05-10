@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}登录 - 百度文库{% endblock %}
+
+{% block content %}
+<div class="login-page">
+    <div class="login-container">
+        <div class="login-header">
+            <h1 class="login-logo">百度文库</h1>
+            <p class="login-subtitle">登录你的账号</p>
+        </div>
+
+        <form method="post" action="{{ url_for('login', next=request.args.get('next', '')) }}" class="login-form">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" name="username" class="form-input" placeholder="请输入用户名" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" name="password" class="form-input" placeholder="请输入密码（任意密码均可登录）">
+            </div>
+
+            <div class="form-options">
+                <label class="checkbox-label">
+                    <input type="checkbox" checked> 记住我
+                </label>
+                <a href="#" class="forgot-link">忘记密码？</a>
+            </div>
+
+            <button type="submit" class="btn-login-submit">登录</button>
+        </form>
+
+        <div class="login-footer">
+            <p>还没有账号？<a href="#" onclick="alert('模拟环境：输入任意用户名即可自动注册并登录')">立即注册</a></p>
+            <div class="login-third-party">
+                <p>其他登录方式</p>
+                <div class="third-party-icons">
+                    <span class="third-party-icon" title="微信登录" onclick="alert('模拟环境暂不支持第三方登录')">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#07c160"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                    </span>
+                    <span class="third-party-icon" title="QQ登录" onclick="alert('模拟环境暂不支持第三方登录')">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#12b7f5"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                    </span>
+                    <span class="third-party-icon" title="微博登录" onclick="alert('模拟环境暂不支持第三方登录')">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#e6162d"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-demo-hint">
+            <p><strong>提示：</strong>本站为模拟环境，输入任意用户名和密码即可登录。如果用户名不存在，将自动创建新账号。</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

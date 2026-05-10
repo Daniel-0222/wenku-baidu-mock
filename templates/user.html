@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user.username }} - 百度文库用户{% endblock %}
+
+{% block content %}
+<div class="user-page">
+    <!-- User Profile Header -->
+    <div class="user-profile-header">
+        <div class="user-profile-avatar">{{ profile_user.username[0] }}</div>
+        <div class="user-profile-info">
+            <h1 class="user-profile-name">
+                {{ profile_user.username }}
+                <span class="user-level-badge">Lv.{{ profile_user.level }}</span>
+                {% if profile_user.is_vip %}<span class="user-vip-badge">VIP会员</span>{% endif %}
+            </h1>
+            <p class="user-bio">{{ profile_user.bio or '这个人很懒，什么都没写...' }}</p>
+            <div class="user-join-date">加入时间：{{ profile_user.created_at.strftime('%Y-%m-%d') }}</div>
+        </div>
+    </div>
+
+    <!-- User Stats -->
+    <div class="user-stats-bar">
+        <div class="user-stat-item">
+            <span class="stat-number">{{ profile_user.upload_count }}</span>
+            <span class="stat-text">上传文档</span>
+        </div>
+        <div class="user-stat-item">
+            <span class="stat-number">{{ profile_user.download_count }}</span>
+            <span class="stat-text">下载文档</span>
+        </div>
+        <div class="user-stat-item">
+            <span class="stat-number">{{ profile_user.points }}</span>
+            <span class="stat-text">积分</span>
+        </div>
+        <div class="user-stat-item">
+            <span class="stat-number">{{ profile_user.follower_count }}</span>
+            <span class="stat-text">粉丝</span>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="user-tabs">
+        <a href="{{ url_for('user_profile', user_id=profile_user.id, tab='uploads') }}" class="user-tab {% if current_tab == 'uploads' %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            我的上传
+        </a>
+        <a href="{{ url_for('user_profile', user_id=profile_user.id, tab='downloads') }}" class="user-tab {% if current_tab == 'downloads' %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            我的下载
+        </a>
+        <a href="{{ url_for('user_profile', user_id=profile_user.id, tab='collections') }}" class="user-tab {% if current_tab == 'collections' %}active{% endif %}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+            我的收藏
+        </a>
+    </div>
+
+    <!-- Document List -->
+    <div class="search-results">
+        {% if documents %}
+        {% for doc in documents %}
+        <div class="search-result-item">
+            <div class="result-main">
+                <h3 class="result-title">
+                    <span class="format-tag" style="background-color: {{ format_colors.get(doc.format, '#999') }}">{{ doc.format.upper() }}</span>
+                    <a href="{{ url_for('detail', doc_id=doc.id) }}">{{ doc.title }}</a>
+                    {% if doc.is_vip_only %}
+                    <span class="vip-tag-sm">VIP</span>
+                    {% endif %}
+                </h3>
+                <p class="result-snippet">{{ doc.description }}</p>
+                <div class="result-meta">
+                    <span class="meta-item">{{ doc.file_size }}</span>
+                    <span class="meta-item">{{ doc.pages }}页</span>
+                    <span class="meta-item">{{ doc.created_at.strftime('%Y-%m-%d') }}</span>
+                    <span class="meta-item">下载 {{ doc.download_count }}</span>
+                    <span class="meta-item rating">{{ render_stars(doc.rating) }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="no-results">
+            <p>暂无文档</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('user_profile', user_id=profile_user.id, tab=current_tab, page=pagination.prev_num) }}" class="page-link">&laquo; 上一页</a>
+        {% endif %}
+
+        {% for p in pagination.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
+            {% if p %}
+                <a href="{{ url_for('user_profile', user_id=profile_user.id, tab=current_tab, page=p) }}" class="page-link {% if p == pagination.page %}active{% endif %}">{{ p }}</a>
+            {% else %}
+                <span class="page-ellipsis">...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for('user_profile', user_id=profile_user.id, tab=current_tab, page=pagination.next_num) }}" class="page-link">下一页 &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}上传文档 - 百度文库{% endblock %}
+
+{% block content %}
+<div class="upload-page">
+    <div class="upload-container">
+        <h1 class="upload-title">上传文档</h1>
+        <p class="upload-subtitle">分享你的知识，帮助更多人</p>
+
+        <form method="post" action="{{ url_for('upload') }}" class="upload-form">
+            <!-- Drag & Drop Area -->
+            <div class="upload-dropzone" id="dropzone">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#4e6ef2" stroke-width="1.5">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <p class="dropzone-text">拖拽文件到此处上传</p>
+                <p class="dropzone-hint">支持 DOC、PDF、PPT、XLS、TXT 格式，单个文件不超过50MB</p>
+                <button type="button" class="btn-choose-file">选择文件</button>
+            </div>
+
+            <!-- Document Info Form -->
+            <div class="upload-fields">
+                <div class="form-group">
+                    <label for="title">文档标题 <span class="required">*</span></label>
+                    <input type="text" id="title" name="title" class="form-input" placeholder="请输入文档标题" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">文档描述</label>
+                    <textarea id="description" name="description" class="form-textarea" placeholder="请输入文档简要描述" rows="4"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="category_id">所属分类</label>
+                        <select id="category_id" name="category_id" class="form-select">
+                            <option value="">请选择分类</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="format">文档格式</label>
+                        <select id="format" name="format" class="form-select">
+                            <option value="doc">DOC</option>
+                            <option value="pdf">PDF</option>
+                            <option value="ppt">PPT</option>
+                            <option value="xls">XLS</option>
+                            <option value="txt">TXT</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="tags">标签</label>
+                    <input type="text" id="tags" name="tags" class="form-input" placeholder="多个标签用逗号分隔，如：Python,教程,入门">
+                </div>
+
+                <div class="form-group">
+                    <label for="price">下载积分</label>
+                    <div class="price-input-group">
+                        <input type="number" id="price" name="price" class="form-input" value="0" min="0" max="100">
+                        <span class="price-hint">设为0表示免费下载</span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-upload-submit">上传文档</button>
+                    <button type="button" class="btn-upload-cancel" onclick="history.back()">取消</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

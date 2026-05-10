@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ query }} - 百度文库搜索{% endblock %}
+
+{% block content %}
+<div class="search-page">
+    <!-- Search Info -->
+    <div class="search-info">
+        <h2>搜索结果：<span class="search-query">{{ query }}</span></h2>
+        <p class="search-count">找到 <strong>{{ pagination.total }}</strong> 个相关文档</p>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar">
+        <div class="filter-formats">
+            <a href="{{ url_for('search', q=query, sort=current_sort) }}" class="filter-tab {% if not current_format %}active{% endif %}">全部</a>
+            <a href="{{ url_for('search', q=query, format='doc', sort=current_sort) }}" class="filter-tab {% if current_format == 'doc' %}active{% endif %}">
+                <span class="format-dot" style="background:#2b79e2"></span>DOC
+            </a>
+            <a href="{{ url_for('search', q=query, format='pdf', sort=current_sort) }}" class="filter-tab {% if current_format == 'pdf' %}active{% endif %}">
+                <span class="format-dot" style="background:#e84c3d"></span>PDF
+            </a>
+            <a href="{{ url_for('search', q=query, format='ppt', sort=current_sort) }}" class="filter-tab {% if current_format == 'ppt' %}active{% endif %}">
+                <span class="format-dot" style="background:#f39c12"></span>PPT
+            </a>
+            <a href="{{ url_for('search', q=query, format='xls', sort=current_sort) }}" class="filter-tab {% if current_format == 'xls' %}active{% endif %}">
+                <span class="format-dot" style="background:#27ae60"></span>XLS
+            </a>
+            <a href="{{ url_for('search', q=query, format='txt', sort=current_sort) }}" class="filter-tab {% if current_format == 'txt' %}active{% endif %}">
+                <span class="format-dot" style="background:#95a5a6"></span>TXT
+            </a>
+        </div>
+        <div class="filter-sort">
+            <span class="sort-label">排序：</span>
+            <a href="{{ url_for('search', q=query, format=current_format, sort='relevance') }}" class="sort-option {% if current_sort == 'relevance' %}active{% endif %}">相关度</a>
+            <a href="{{ url_for('search', q=query, format=current_format, sort='time') }}" class="sort-option {% if current_sort == 'time' %}active{% endif %}">时间</a>
+            <a href="{{ url_for('search', q=query, format=current_format, sort='downloads') }}" class="sort-option {% if current_sort == 'downloads' %}active{% endif %}">下载量</a>
+            <a href="{{ url_for('search', q=query, format=current_format, sort='rating') }}" class="sort-option {% if current_sort == 'rating' %}active{% endif %}">评分</a>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="search-results">
+        {% if documents %}
+        {% for doc in documents %}
+        <div class="search-result-item">
+            <div class="result-main">
+                <h3 class="result-title">
+                    <span class="format-tag" style="background-color: {{ format_colors.get(doc.format, '#999') }}">{{ doc.format.upper() }}</span>
+                    <a href="{{ url_for('detail', doc_id=doc.id) }}">
+                        {% if query %}
+                            {{ doc.title.replace(query, '<mark>' + query + '</mark>')|safe }}
+                        {% else %}
+                            {{ doc.title }}
+                        {% endif %}
+                    </a>
+                    {% if doc.is_vip_only %}
+                    <span class="vip-tag-sm">VIP</span>
+                    {% endif %}
+                </h3>
+                <p class="result-snippet">
+                    {% if query %}
+                        {{ doc.description.replace(query, '<mark>' + query + '</mark>')|safe }}
+                    {% else %}
+                        {{ doc.description }}
+                    {% endif %}
+                </p>
+                <div class="result-meta">
+                    <span class="meta-item">{{ doc.file_size }}</span>
+                    <span class="meta-item">{{ doc.pages }}页</span>
+                    <span class="meta-item">{{ doc.created_at.strftime('%Y-%m-%d') }}</span>
+                    <span class="meta-item">下载 {{ doc.download_count }}</span>
+                    <span class="meta-item rating">{{ render_stars(doc.rating) }} {{ '%.1f'|format(doc.rating) }}</span>
+                    {% if doc.price > 0 %}
+                    <span class="meta-item price">{{ doc.price }}积分</span>
+                    {% else %}
+                    <span class="meta-item free">免费</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="no-results">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#ccc" stroke-width="1.5">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <p>未找到相关文档</p>
+            <p class="no-results-hint">试试其他关键词或减少筛选条件</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div class="pagination">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('search', q=query, format=current_format, sort=current_sort, page=pagination.prev_num) }}" class="page-link">&laquo; 上一页</a>
+        {% endif %}
+
+        {% for p in pagination.iter_pages(left_edge=1, left_current=2, right_current=2, right_edge=1) %}
+            {% if p %}
+                <a href="{{ url_for('search', q=query, format=current_format, sort=current_sort, page=p) }}" class="page-link {% if p == pagination.page %}active{% endif %}">{{ p }}</a>
+            {% else %}
+                <span class="page-ellipsis">...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for('search', q=query, format=current_format, sort=current_sort, page=pagination.next_num) }}" class="page-link">下一页 &raquo;</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
